@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rendera — Портфолио</title>
+  
+  <!-- Montserrat -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome для иконок -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Подключаем внешний CSS -->
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+    /* Стили для модального окна полноэкранного просмотра */
+    .image-modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.3s;
+    }
+    
+    .modal-content {
+      max-width: 90%;
+      max-height: 90%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+    
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      color: white;
+      font-size: 40px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      z-index: 1001;
+    }
+    
+    .modal-close:hover {
+      color: #ff66b2;
+    }
+    
+    .modal-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: white;
+      font-size: 30px;
+      cursor: pointer;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    
+    .modal-nav:hover {
+      background: rgba(255, 102, 178, 0.5);
+    }
+    
+    .modal-nav.prev {
+      left: 20px;
+    }
+    
+    .modal-nav.next {
+      right: 20px;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    /* Курсор указателя для кликабельных изображений */
+    .clickable-image {
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    
+    .clickable-image:hover {
+      transform: scale(1.02);
+    }
+    
+    /* Стили для iframe видео */
+    .video-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 8px;
+    }
+    
+    .horizontal {
+      aspect-ratio: 16/9;
+      width: 100%;
+    }
+    
+    .vertical {
+      aspect-ratio: 9/16;
+      width: 100%;
+      max-width: 320px;
+    }
+    
+    .video-grid, .vertical-grid {
+      display: grid;
+      gap: 20px;
+    }
+    
+    .video-grid {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    
+    .vertical-grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      justify-content: center;
+    }
+    
+    /* Адаптивность для мобильных */
+    @media (max-width: 768px) {
+      .video-grid {
+        grid-template-columns: 1fr;
+      }
+      .vertical-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+      .modal-nav {
+        font-size: 20px;
+        padding: 10px;
+      }
+      .modal-close {
+        font-size: 30px;
+        top: 10px;
+        right: 15px;
+      }
+      .ai-images-container {
+        flex-direction: column !important;
+      }
+      .ai-image {
+        max-width: 100% !important;
+        height: 250px !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<!-- Sparkles background -->
+<div class="sparkles" id="sparkles"></div>
+
+<!-- Модальное окно для полноэкранного просмотра -->
+<div id="imageModal" class="image-modal">
+  <span class="modal-close">&times;</span>
+  <div class="modal-nav prev">&#10094;</div>
+  <div class="modal-nav next">&#10095;</div>
+  <img class="modal-content" id="modalImage" src="" alt="Fullscreen view">
+</div>
+
+<!-- Language Switch -->
+<div class="lang-switch">
+  <button class="lang-btn active" data-lang="ru">RU</button>
+  <button class="lang-btn" data-lang="en">EN</button>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <img id="logoImg" src="https://lh3.google.com/u/0/d/1rQvZHGQy0nMU3qrv1CzZtRm9ajJUbk-7=w1920-h920-iv1" alt="Rendera" class="clickable-image">
+      </div>
+      <div class="brand-text">
+        <div class="title" data-i18n="brand.title">Rendera</div>
+        <div class="subtitle" data-i18n="brand.subtitle">Креативный видеомонтаж</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#services" data-i18n="nav.services">Услуги</a>
+      <a href="#portfolio" data-i18n="nav.portfolio">Портфолио</a>
+      <a href="#contacts" data-i18n="nav.contacts">Контакты</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-card fade-up delay-1">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div style="background:rgba(255,255,255,0.06);padding:8px;border-radius:10px;font-weight:700;animation: pulseLogo 2s infinite alternate">Rendera</div>
+        <div style="color:var(--muted)" data-i18n="hero.subtitle">Видео монтаж / Дизайн / ИИ</div>
+      </div>
+      <h1 data-i18n="hero.title">Монтаж видео / Дизайн для ваших проектов!</h1>
+      <p data-i18n="hero.description">Для развития ваших проектов и бизнеса — монтаж рилс, коммерческих видео, моушн-дизайн, креативы и AI-контент.</p>
+      <form id="contactForm" style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="text" name="contact" id="contactInput" class="input" placeholder="Ваш телефон или Telegram" required data-i18n="form.contact_placeholder" />
+        <input type="text" name="name" class="input" placeholder="Имя (опционально)" data-i18n="form.name_placeholder" />
+        <button class="btn" type="submit" id="submitBtn">
+          <span id="submitText" data-i18n="form.submit">Оставить заявку</span>
+          <div id="submitLoading" class="loading" style="display:none"></div>
+        </button>
+      </form>
+      <div style="margin-top:12px;color:var(--muted);font-size:13px">
+        <span data-i18n="hero.or_direct">Или напиши напрямую:</span> 
+        <a href="https://t.me/rendera_prod" class="telegram-btn" style="padding: 6px 12px; font-size: 12px; margin-left: 5px;">
+          <i class="fab fa-telegram"></i> <span data-i18n="hero.telegram">@rendera_prod</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-visual fade-up delay-2">
+      <div style="width:100%;height:360px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative">
+        <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=1000&auto=format&fit=crop" alt="visual" style="width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05)" class="clickable-image">
+        <div class="desc" data-i18n="hero.visual_desc">Видео & Моушн</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro fade-up delay-3">
+    <h2 data-i18n="intro.title">Получить результат возможно уже сегодня!</h2>
+    <p data-i18n="intro.description">Мы более 5 лет на рынке, помогаем успешно продвигать бизнес!</p>
+  </section>
+
+  <div class="skill-tabs fade-up delay-4">
+    <div class="tab" data-i18n="skills.1">МЫ</div>
+    <div class="tab gray" data-i18n="skills.2">ПРОФЕССИОНАЛЫ</div>
+    <div class="tab" data-i18n="skills.3">ВЕДУЩИЕ</div>
+    <div class="tab" data-i18n="skills.4">К РЕЗУЛЬТАТУ</div>
+  </div>
+
+  <!-- Services as cards -->
+  <section id="services">
+    <h3 style="margin:8px 0 12px" class="section-title fade-up delay-4" data-i18n="services.title">Услуги</h3>
+    <div class="services fade-up delay-5">
+      <div class="cards" id="cards">
+<!-- Видео монтаж -->
+<div class="card video" data-service="video">
+  <div class="card-img">
+    <img src="https://drive.google.com/thumbnail?id=1yEVmJ3p0B7bNsiWJzq7EXgtUhGEVxDEL&sz=w1000"
+         alt="Видео монтаж"
+         style="max-width:100%;max-height:100%;object-fit:cover"/>
+  </div>
+  <h3 data-i18n="services.video.title">Видео монтаж</h3>
+  <p data-i18n="services.video.description">Рилс · Коммерческие видео · Моушен-дизайн · Горизонтальные и вертикальные видео</p>
+  <div class="card-cta">
+    <a class="primary" href="#portfolio-video" data-i18n="services.portfolio_btn">Перейти в портфолио</a>
+    <a class="white-btn" href="#portfolio-video" data-i18n="services.details_btn">Подробнее →</a>
+  </div>
+</div>
+
+<!-- Дизайн -->
+<div class="card design" data-service="design">
+  <div class="card-img">
+    <img src="https://drive.google.com/thumbnail?id=1hEkZzWPWKvxM_he--pgVatNKldLOieMI&sz=w1000"
+         alt="Дизайн"
+         style="max-width:100%;max-height:100%;object-fit:cover"/>
+  </div>
+  <h3 data-i18n="services.design.title">Дизайн</h3>
+  <p data-i18n="services.design.description">Баннеры · Реклама · Упаковка · Иллюстрации · Лендинги · Кейсы брендинга</p>
+  <div class="card-cta">
+    <a class="primary" href="#portfolio-design" data-i18n="services.portfolio_btn">Перейти в портфолио</a>
+    <a href="#portfolio-design" style="opacity:.9" data-i18n="services.details_btn">Подробнее →</a>
+  </div>
+</div>
+
+<!-- ИИ контент -->
+<div class="card" data-service="ai">
+  <div class="card-img">
+    <img src="https://drive.google.com/thumbnail?id=1pG7UfYxfDAXEekBTXx-GqfmJfGi4LBIX&sz=w1000"
+         alt="AI контент"
+         style="max-width:100%;max-height:100%;object-fit:cover"/>
+  </div>
+  <h3 data-i18n="services.ai.title">ИИ контент</h3>
+  <p data-i18n="services.ai.description">Генерация видео, озвучка, анимация и рекламные креативы с AI-поддержкой</p>
+  <div class="card-cta">
+    <a class="primary" href="#portfolio-ai" data-i18n="services.portfolio_btn">Перейти в портфолио</a>
+    <a href="#portfolio-ai" style="opacity:.9" data-i18n="services.details_btn">Подробнее →</a>
+  </div>
+</div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="arrows-row fade-up delay-5">
+      <button id="prevBtn" class="arrow-btn" aria-label="Предыдущие">◀</button>
+      <button id="nextBtn" class="arrow-btn" aria-label="Следующие">▶</button>
+    </div>
+  </section>
+</div> <!-- /.wrap -->
+
+<!-- PORTFOLIO (растянутая по ширине) -->
+<section id="portfolio" class="portfolio">
+  <!-- VIDEO MONTAGE block -->
+  <div id="portfolio-video" class="section-block video-block fade-up">
+    <h4 style="margin:0 0 12px" class="section-title" data-i18n="portfolio.video_horizontal">Видео монтаж — Горизонтальные</h4>
+    <div class="video-grid">
+      <iframe class="video-iframe horizontal" src="https://www.youtube.com/embed/W0enm3eSsLU" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe class="video-iframe horizontal" src="https://www.youtube.com/embed/XS_vy2Gl2po" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe class="video-iframe horizontal" src="https://www.youtube.com/embed/xbjKH74J2LU" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe class="video-iframe horizontal" src="https://www.youtube.com/embed/AMac5T86MvA" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    
+    <h4 style="margin-top:36px" class="section-title" data-i18n="portfolio.video_vertical">Видео монтаж — Вертикальные</h4>
+    <div class="vertical-grid">
+      <iframe class="video-iframe vertical" src="https://www.youtube.com/embed/pXr7lej8Jko" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe class="video-iframe vertical" src="https://www.youtube.com/embed/D41IQ8JBOk0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe class="video-iframe vertical" src="https://www.youtube.com/embed/mXyygc8K4KM" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe class="video-iframe vertical" src="https://www.youtube.com/embed/C13D5aigug0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- DESIGN cases -->
+  <div id="portfolio-design" class="section-block case-block fade-up">
+    <h4 class="section-title" data-i18n="portfolio.design_cases">Дизайн — Кейсы</h4>
+    <div class="big-cases" style="margin-top:12px">
+      <div class="big-case">
+        <img id="case1" src="https://lh3.google.com/u/0/d/10x_Rx8eAi0ZJTOyf86i2ApnpX2kW4Xfi=w1920-h920-iv1" alt="case1" class="clickable-image">
+        <div class="case-meta">
+          <strong data-i18n="portfolio.case1_title">Кейс: Рекламная кампания</strong>
+          <p style="color:var(--muted);margin:8px 0 0" data-i18n="portfolio.case1_description">Описание кейса — задача, решение, результат.</p>
+        </div>
+      </div>
+      <div class="big-case">
+        <img id="case2" src="https://lh3.google.com/u/0/d/1YsF4TZ-8OvSMQ93eiYlB85SrDYeUevD6=w1920-h920-iv1" alt="case2" class="clickable-image">
+        <div class="case-meta">
+          <strong data-i18n="portfolio.case2_title">Кейс: Брендинг и лендинг</strong>
+          <p style="color:var(--muted);margin:8px 0 0" data-i18n="portfolio.case2_description">Краткое описание и результат.</p>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <small style="color:var(--muted)" data-i18n="portfolio.moodboard">Мудборд</small>
+      <div class="mood" style="margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        <img id="mood1" src="https://lh3.google.com/u/0/d/1y83Wu_rgOmTQqqZFC8rvr-TkWYQqPZEp=w1920-h920-iv1" alt="Mood 1" class="clickable-image" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">
+        <img id="mood2" src="https://lh3.google.com/u/0/d/1tFtvNXdHOEKKbr5dPGktsQF7GJj9kmjp=w1920-h920-iv1" alt="Mood 2" class="clickable-image" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">
+        <img id="mood3" src="https://lh3.google.com/u/0/d/1-rUfHTGdcjZ6QNVGrdUt1fbeQyQR97tp=w1920-h920-iv1" alt="Mood 3" class="clickable-image" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">
+        <img id="mood4" src="https://lh3.google.com/u/0/d/1XU1zlt12Riv1A5GOb1csmO-83g5Erk2j=w1920-h920-iv1" alt="Mood 4" class="clickable-image" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">
+        <img id="mood5" src="https://lh3.google.com/u/0/d/19m_4-6x5x3Ck8By74bLYeYSu52t0mtls=w1920-h920-iv1" alt="Mood 5" class="clickable-image" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">
+        <img id="mood6" src="https://lh3.google.com/u/0/d/1uKynJ8fe4-tLOHuZOhhwn_CkZAo2ZNQ4=w1920-h920-iv1" alt="Mood 6" class="clickable-image" style="width:100%;height:200px;object-fit:cover;border-radius:8px;">
+      </div>
+    </div>
+  </div>
+
+  <!-- AI block -->
+  <div id="portfolio-ai" class="section-block ai-block fade-up">
+    <h4 class="section-title" data-i18n="portfolio.ai_content">ИИ-контент</h4>
+    <div style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <iframe class="video-iframe" src="https://www.youtube.com/embed/hb2M0tpxxLY" style="flex:1 1 32%;height:220px;min-width:300px;" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe class="video-iframe" src="https://www.youtube.com/embed/0SVJL_hN3Kk" style="flex:1 1 32%;height:220px;min-width:300px;" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe class="video-iframe" src="https://www.youtube.com/embed/J2LRciF69-w" style="flex:1 1 32%;height:220px;min-width:300px;" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="ai-images-container" style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;">
+      <img id="aiimg1" src="https://lh3.google.com/u/0/d/1gNCaF7LW9GykFp8HLnKG-BidD6zjnKTU=w1920-h920-iv1" alt="ai1" class="clickable-image ai-image" style="flex:1 1 48%;max-width:1000px;height:500px;object-fit:cover;border-radius:8px;">
+      <img id="aiimg2" src="https://lh3.google.com/u/0/d/1XWu7KEL3cExPaa7PmzW0k70UwhTLYtWC=w1920-h920-iv1" alt="ai2" class="clickable-image ai-image" style="flex:1 1 48%;max-width:1000px;height:500px;object-fit:cover;border-radius:8px;">
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer id="contacts">
+    <div>
+      <div style="font-weight:700; font-size: 18px; margin-bottom: 10px;" data-i18n="footer.contacts">Контакты</div>
+      <div style="color:var(--muted);margin-top:6px">
+        <i class="fas fa-phone" style="color: var(--accent); margin-right: 8px;"></i>
+        <span data-i18n="footer.phone">Тел: +7 747 517 2132</span>
+      </div>
+      <div style="color:var(--muted);margin-top:6px">
+        <i class="fas fa-envelope" style="color: var(--accent); margin-right: 8px;"></i>
+        <span data-i18n="footer.email">Почта: nastkmurk@gmail.com</span>
+      </div>
+      <div style="color:var(--muted);margin-top:6px">
+        <i class="fab fa-telegram" style="color: #0088cc; margin-right: 8px;"></i>
+        <span data-i18n="footer.telegram">Telegram:</span> 
+        <a href="https://t.me/rendera_prod" target="_blank" class="telegram-btn" style="margin-left: 10px;">
+          <i class="fab fa-telegram"></i> <span data-i18n="footer.telegram_link">@rendera_prod</span>
+        </a>
+      </div>
+    </div>
+    <div class="contacts">
+      <div class="chip" data-i18n="footer.tagline">Работаю над результатом</div>
+    </div>
+  </footer>
+</div>
+
+<!-- Notification -->
+<div id="notification" class="notification"></div>
+
+<script>
+// ---------- FULLSCREEN IMAGE VIEWER ----------
+let currentImageIndex = 0;
+const images = [];
+
+// Инициализация системы полноэкранного просмотра
+function initFullscreenViewer() {
+  const modal = document.getElementById('imageModal');
+  const modalImg = document.getElementById('modalImage');
+  const closeBtn = document.querySelector('.modal-close');
+  const prevBtn = document.querySelector('.modal-nav.prev');
+  const nextBtn = document.querySelector('.modal-nav.next');
+  
+  // Собираем все кликабельные изображения (кроме карточек услуг)
+  const clickableImages = document.querySelectorAll('.clickable-image:not(.card img)');
+  
+  // Заполняем массив изображений
+  clickableImages.forEach((img, index) => {
+    images.push({
+      src: img.src,
+      alt: img.alt,
+      element: img
+    });
+    
+    // Добавляем обработчик клика
+    img.addEventListener('click', () => {
+      currentImageIndex = index;
+      openModal(img.src, img.alt);
+    });
+  });
+  
+  // Закрытие модального окна
+  closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+  
+  // Навигация
+  prevBtn.addEventListener('click', showPrevImage);
+  nextBtn.addEventListener('click', showNextImage);
+  
+  // Навигация клавишами
+  document.addEventListener('keydown', (e) => {
+    if (modal.style.display === 'flex') {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft') showPrevImage();
+      if (e.key === 'ArrowRight') showNextImage();
+    }
+  });
+  
+  function openModal(src, alt) {
+    modalImg.src = src;
+    modalImg.alt = alt;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden'; // Блокируем скролл страницы
+  }
+  
+  function closeModal() {
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto'; // Восстанавливаем скролл
+  }
+  
+  function showPrevImage() {
+    currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+    modalImg.src = images[currentImageIndex].src;
+    modalImg.alt = images[currentImageIndex].alt;
+  }
+  
+  function showNextImage() {
+    currentImageIndex = (currentImageIndex + 1) % images.length;
+    modalImg.src = images[currentImageIndex].src;
+    modalImg.alt = images[currentImageIndex].alt;
+  }
+}
+
+// ---------- TRANSLATIONS ----------
+const translations = {
+  ru: {
+    "brand.title": "Rendera",
+    "brand.subtitle": "Креативный видеомонтаж",
+    "nav.services": "Услуги",
+    "nav.portfolio": "Портфолио",
+    "nav.contacts": "Контакты",
+    "hero.subtitle": "Видео монтаж / Дизайн / ИИ",
+    "hero.title": "Монтаж видео / Дизайн для ваших проектов!",
+    "hero.description": "Для развития ваших проектов и бизнеса — монтаж рилс, коммерческих видео, моушн-дизайн, креативы и AI-контент.",
+    "hero.or_direct": "Или напиши напрямую:",
+    "hero.telegram": "@rendera_prod",
+    "hero.visual_desc": "Видео & Моушн",
+    "form.contact_placeholder": "Ваш телефон или Telegram",
+    "form.name_placeholder": "Имя (опционально)",
+    "form.submit": "Оставить заявку",
+    "intro.title": "Получить результат возможно уже сегодня!",
+    "intro.description": "Мы более 5 лет на рынке, помогаем успешно продвигать бизнес!",
+    "skills.1": "МЫ",
+    "skills.2": "ПРОФЕССИОНАЛЫ",
+    "skills.3": "ВЕДУЩИЕ",
+    "skills.4": "К РЕЗУЛЬТАТУ",
+    "services.title": "Услуги",
+    "services.video.title": "Видео монтаж",
+    "services.video.description": "Рилс · Коммерческие видео · Моушен-дизайн · Горизонтальные и вертикальные видео",
+    "services.design.title": "Дизайн",
+    "services.design.description": "Баннеры · Реклама · Упаковка · Иллюстрации · Лендинги · Кейсы брендинга",
+    "services.ai.title": "ИИ контент",
+    "services.ai.description": "Генерация видео, озвучка, анимация и рекламные креативы с AI-поддержкой",
+    "services.portfolio_btn": "Перейти в портфолио",
+    "services.details_btn": "Подробнее →",
+    "portfolio.video_horizontal": "Видео монтаж — Горизонтальные",
+    "portfolio.video_vertical": "Видео монтаж — Вертикальные",
+    "portfolio.design_cases": "Дизайн — Кейсы",
+    "portfolio.case1_title": "Кейс: Рекламная кампания",
+    "portfolio.case1_description": "Описание кейса — задача, решение, результат.",
+    "portfolio.case2_title": "Кейс: Брендинг и лендинг",
+    "portfolio.case2_description": "Краткое описание и результат.",
+    "portfolio.moodboard": "Мудборд",
+    "portfolio.ai_content": "ИИ-контент",
+    "footer.contacts": "Контакты",
+    "footer.phone": "Тел: +7 747 517 2132",
+    "footer.email": "Почта: nastkmurk@gmail.com",
+    "footer.telegram": "Telegram:",
+    "footer.telegram_link": "@rendera_prod",
+    "footer.tagline": "Работаю над результатом"
+  },
+  en: {
+    "brand.title": "Rendera",
+    "brand.subtitle": "Creative Video Editing",
+    "nav.services": "Services",
+    "nav.portfolio": "Portfolio",
+    "nav.contacts": "Contacts",
+    "hero.subtitle": "Video Editing / Design / AI",
+    "hero.title": "Video Editing / Design for Your Projects!",
+    "hero.description": "For the development of your projects and business — reel editing, commercial videos, motion design, creatives, and AI content.",
+    "hero.or_direct": "Or write directly:",
+    "hero.telegram": "@rendera_prod",
+    "hero.visual_desc": "Video & Motion",
+    "form.contact_placeholder": "Your phone or Telegram",
+    "form.name_placeholder": "Name (optional)",
+    "form.submit": "Submit Request",
+    "intro.title": "Get results possible today!",
+    "intro.description": "We have been on the market for over 5 years, helping to successfully promote business!",
+    "skills.1": "WE",
+    "skills.2": "PROFESSIONALS",
+    "skills.3": "LEADING",
+    "skills.4": "TO RESULTS",
+    "services.title": "Services",
+    "services.video.title": "Video Editing",
+    "services.video.description": "Reels · Commercial videos · Motion design · Horizontal and vertical videos",
+    "services.design.title": "Design",
+    "services.design.description": "Banners · Advertising · Packaging · Illustrations · Landing pages · Branding cases",
+    "services.ai.title": "AI Content",
+    "services.ai.description": "Video generation, voiceover, animation, and advertising creatives with AI support",
+    "services.portfolio_btn": "Go to Portfolio",
+    "services.details_btn": "Details →",
+    "portfolio.video_horizontal": "Video Editing — Horizontal",
+    "portfolio.video_vertical": "Video Editing — Vertical",
+    "portfolio.design_cases": "Design — Cases",
+    "portfolio.case1_title": "Case: Advertising Campaign",
+    "portfolio.case1_description": "Case description — task, solution, result.",
+    "portfolio.case2_title": "Case: Branding and Landing",
+    "portfolio.case2_description": "Brief description and result.",
+    "portfolio.moodboard": "Moodboard",
+    "portfolio.ai_content": "AI Content",
+    "footer.contacts": "Contacts",
+    "footer.phone": "Phone: +7 747 517 2132",
+    "footer.email": "Email: nastkmurk@gmail.com",
+    "footer.telegram": "Telegram:",
+    "footer.telegram_link": "@rendera_prod",
+    "footer.tagline": "Working on results"
+  }
+};
+
+// ---------- LANGUAGE SWITCH ----------
+let currentLang = 'ru';
+const langButtons = document.querySelectorAll('.lang-btn');
+
+function switchLanguage(lang) {
+  currentLang = lang;
+  
+  // Update active button
+  langButtons.forEach(btn => {
+    if (btn.dataset.lang === lang) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+  
+  // Update all elements with data-i18n attribute
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    const key = element.getAttribute('data-i18n');
+    if (translations[lang][key]) {
+      if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+        element.setAttribute('placeholder', translations[lang][key]);
+      } else {
+        element.textContent = translations[lang][key];
+      }
+    }
+  });
+  
+  // Save language preference
+  localStorage.setItem('preferredLang', lang);
+}
+
+// Language button click handlers
+langButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchLanguage(btn.dataset.lang);
+  });
+});
+
+// ---------- SPARKLES BACKGROUND ----------
+function createSparkles() {
+  const sparklesContainer = document.getElementById('sparkles');
+  const sparkleCount = 30;
+  
+  for (let i = 0; i < sparkleCount; i++) {
+    const sparkle = document.createElement('div');
+    sparkle.classList.add('sparkle');
+    
+    // Create a star
+    sparkle.innerHTML = '<div class="star"></div>';
+    
+    // Random size
+    const size = Math.random() * 20 + 10;
+    sparkle.style.fontSize = `${size}px`;
+    
+    // Random color
+    const colors = [
+      'rgba(255,102,178,0.8)',
+      'rgba(255,255,255,0.6)',
+      'rgba(255,215,0,0.6)',
+      'rgba(135,206,250,0.6)'
+    ];
+    sparkle.style.color = colors[Math.floor(Math.random() * colors.length)];
+    
+    // Random position
+    sparkle.style.left = `${Math.random() * 100}vw`;
+    sparkle.style.top = `${Math.random() * 100}vh`;
+    
+    // Random animation
+    const duration = Math.random() * 30 + 20;
+    const delay = Math.random() * 10;
+    sparkle.style.animationDuration = `${duration}s`;
+    sparkle.style.animationDelay = `${delay}s`;
+    
+    sparklesContainer.appendChild(sparkle);
+  }
+}
+
+// ---------- CARDS SLIDER ----------
+const cards = document.getElementById('cards');
+const prev = document.getElementById('prevBtn');
+const next = document.getElementById('nextBtn');
+
+// Проверяем, есть ли элементы на странице
+if (cards && prev && next) {
+  let offset = 0;
+  const step = 340;
+
+  function updateTransform() {
+    const max = Math.max(0, cards.scrollWidth - cards.clientWidth);
+    offset = Math.min(Math.max(0, offset), max);
+    cards.style.transform = `translateX(-${offset}px)`;
+  }
+
+  prev.addEventListener('click', ()=> {
+    offset = Math.max(offset - step, 0);
+    updateTransform();
+    prev.classList.add('animate');
+    setTimeout(()=>prev.classList.remove('animate'), 450);
+  });
+
+  next.addEventListener('click', ()=> {
+    offset = Math.min(offset + step, cards.scrollWidth - cards.clientWidth);
+    updateTransform();
+    next.classList.add('animate');
+    setTimeout(()=>next.classList.remove('animate'), 450);
+  });
+}
+
+// ---------- TELEGRAM FORM HANDLING ----------
+const form = document.getElementById('contactForm');
+const submitBtn = document.getElementById('submitBtn');
+const submitText = document.getElementById('submitText');
+const submitLoading = document.getElementById('submitLoading');
+const notification = document.getElementById('notification');
+
+if (form && submitBtn && submitText && submitLoading && notification) {
+  // Telegram bot данные
+  const telegramBotToken = '7826123048:AAGugPI5BsA8qyErpt2XBdjFFGpKmjrRvTM';
+  const chatId = '1179735330';
+
+  function showNotification(message, type = 'success') {
+    notification.textContent = message;
+    notification.className = 'notification';
+    if (type === 'error') {
+      notification.classList.add('error');
+    }
+    notification.style.display = 'block';
+    
+    // Авто-скрытие
+    setTimeout(() => {
+      notification.style.animation = 'slideOutRight 0.4s forwards';
+      setTimeout(() => {
+        notification.style.display = 'none';
+        notification.style.animation = '';
+      }, 400);
+    }, 5000);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const contactInput = document.getElementById('contactInput');
+    const contact = contactInput.value.trim();
+    const name = form.querySelector('[name="name"]').value.trim() || 'Не указано';
+    
+    if (!contact) {
+      showNotification(currentLang === 'ru' ? '⚠️ Пожалуйста, введите телефон или Telegram' : '⚠️ Please enter phone or Telegram', 'error');
+      contactInput.focus();
+      return;
+    }
+    
+    // Показываем загрузку
+    submitText.style.display = 'none';
+    submitLoading.style.display = 'inline-block';
+    submitBtn.disabled = true;
+    
+    try {
+      // Формируем сообщение для Telegram
+      const currentTime = new Date().toLocaleString('ru-RU');
+      const message = `🎬 *Новая заявка с сайта Rendera!*\n\n👤 *Имя:* ${name}\n📞 *Контакты:* ${contact}\n⏰ *Время:* ${currentTime}\n🌐 *Язык:* ${currentLang.toUpperCase()}`;
+      
+      // Отправляем запрос к API Telegram
+      const url = `https://api.telegram.org/bot${telegramBotToken}/sendMessage`;
+      
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message,
+          parse_mode: 'Markdown',
+          disable_notification: false
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (data.ok) {
+        showNotification(currentLang === 'ru' ? '✅ Заявка отправлена! Я свяжусь с вами в ближайшее время.' : '✅ Request sent! I will contact you soon.');
+        form.reset();
+        
+        // Добавляем анимацию успеха
+        submitBtn.style.background = '#4CAF50';
+        setTimeout(() => {
+          submitBtn.style.background = '';
+        }, 1000);
+      } else {
+        throw new Error('Telegram API error');
+      }
+      
+    } catch (error) {
+      console.error('Ошибка отправки:', error);
+      
+      // Запасной вариант: копируем данные в буфер обмена
+      const textToCopy = currentLang === 'ru' 
+        ? `Имя: ${name}\nКонтакты: ${contact}\nСообщение: Хочу заказать услугу`
+        : `Name: ${name}\nContact: ${contact}\nMessage: I want to order a service`;
+      
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        showNotification(currentLang === 'ru' 
+          ? '📋 Данные скопированы в буфер. Вставьте их в Telegram @rendera_prod'
+          : '📋 Data copied to clipboard. Paste it in Telegram @rendera_prod');
+        
+        // Открываем Telegram
+        setTimeout(() => {
+          window.open('https://t.me/rendera_prod', '_blank');
+        }, 1000);
+      } catch (clipboardError) {
+        showNotification(currentLang === 'ru'
+          ? '⚠️ Ошибка отправки. Напишите напрямую в Telegram: @rendera_prod'
+          : '⚠️ Sending error. Write directly in Telegram: @rendera_prod');
+      }
+    } finally {
+      // Восстанавливаем кнопку
+      submitText.style.display = 'inline';
+      submitLoading.style.display = 'none';
+      submitBtn.disabled = false;
+    }
+  });
+}
+
+// ---------- APPEAR ANIMATIONS ON SCROLL ----------
+const appearEls = document.querySelectorAll('.fade-up');
+if (appearEls.length > 0) {
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting) {
+        e.target.style.animationPlayState = 'running';
+        obs.unobserve(e.target);
+      }
+    });
+  }, {threshold: 0.1});
+  appearEls.forEach(el=>obs.observe(el));
+}
+
+// smooth scroll anchors
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', (e)=>{
+    const href = a.getAttribute('href');
+    if(href.length > 1){
+      const target = document.querySelector(href);
+      if(target){
+        e.preventDefault();
+        const top = target.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({top, behavior:'smooth'});
+      }
+    }
+  });
+});
+
+// Create sparkles on load
+window.addEventListener('load', () => {
+  createSparkles();
+  initFullscreenViewer(); // Инициализируем полноэкранный просмотр
+});
+
+// Load saved language preference
+window.addEventListener('load', () => {
+  const savedLang = localStorage.getItem('preferredLang') || 'ru';
+  switchLanguage(savedLang);
+});
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>
